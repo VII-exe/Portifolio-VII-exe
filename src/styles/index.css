@@ -1,0 +1,217 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+@import '@fontsource-variable/geist/wght.css';
+@import '@fontsource-variable/geist-mono/wght.css';
+
+@theme {
+  --color-ink: #030206;
+  --color-ink-2: #0a0710;
+  --color-wine: #aa0235;
+  --color-bordo: #69021e;
+  --color-navy: #021233;
+  --color-magenta: #710755;
+  --color-bone: #f8f4f2;
+  --color-bone-dim: #e6dee1;
+  --color-wine-hi: #ffd1dd;
+  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --font-sans: 'Geist Variable', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html {
+  background: var(--color-ink);
+  color-scheme: dark;
+  scrollbar-color: var(--color-bordo) var(--color-ink);
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  background: transparent;
+  color: var(--color-bone);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--color-wine);
+  color: var(--color-bone);
+}
+:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 5px var(--color-wine);
+  border-radius: 2px;
+}
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-ink);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-bordo);
+  border-radius: 10px;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+.font-display {
+  letter-spacing: -0.035em;
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  background: var(--color-wine);
+  color: #fff;
+  padding: 0.6rem 1rem;
+  transition: top 0.2s;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+.mist {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 50% at 78% 30%, rgb(170 2 53 / 0.55), transparent 70%),
+    radial-gradient(50% 55% at 12% 85%, rgb(113 7 85 / 0.5), transparent 70%);
+}
+
+/*
+ * HIERARQUIA DE CAMADAS (do fundo para a frente)
+ *   0  .backdrop      fundo vivo (canvas WebGL + gradiente CSS de reserva): fixo, sem eventos,
+ *                     aria-hidden. Todo grão, gradiente e linha é desenhado AQUI; nada de
+ *                     efeito visual fica por cima do conteúdo.
+ *   1  .app-layer     TODO o conteúdo (texto, imagens, navegação, seletor PT/EN), em
+ *                     contexto de empilhamento próprio (isolation: isolate).
+ *   2+ dentro de .app-layer: header (z-50), menu mobile (z-55), barra de progresso (z-70).
+ * Texto: tokens --color-bone (principal) e --color-bone-dim (secundário, ainda quase branco).
+ * Hierarquia por tamanho/peso/espaço, nunca por cinza ou opacity baixa.
+ */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  /* reserva (sem WebGL / contexto perdido): escuro, estático, dentro do teto de luminância */
+  background:
+    radial-gradient(70% 55% at 72% 22%, rgb(105 2 30 / 0.55), transparent 70%),
+    radial-gradient(60% 50% at 10% 90%, rgb(2 18 51 / 0.65), transparent 70%),
+    #05030a;
+}
+.backdrop-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.backdrop[data-gl='on'] .backdrop-canvas {
+  opacity: 1;
+}
+.app-layer {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+}
+
+@keyframes bar-rise {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.bar-rise {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: bar-rise 0.9s var(--ease-out-expo) both;
+}
+
+@keyframes scrollcue {
+  0% {
+    transform: translateY(-120%);
+  }
+  70%,
+  100% {
+    transform: translateY(260%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ---------- Google Tradutor: neutraliza banner, deslocamento, tooltips e realces ---------- */
+body > .skiptranslate:not(#google_translate_element),
+iframe.skiptranslate,
+.goog-te-banner-frame,
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+#goog-gt-tt,
+.goog-te-balloon-frame,
+.goog-tooltip,
+.goog-tooltip:hover {
+  display: none !important;
+  visibility: hidden !important;
+}
+html.translated-ltr,
+html.translated-rtl {
+  margin-top: 0 !important;
+}
+body {
+  top: 0 !important;
+  position: static !important;
+}
+.goog-text-highlight,
+font .goog-text-highlight {
+  background: none !important;
+  box-shadow: none !important;
+}
+/* o Google envolve textos em <font>: não pode alterar cor, fundo nem sombra do texto */
+font {
+  color: inherit !important;
+  background: transparent !important;
+  text-shadow: inherit !important;
+  vertical-align: inherit;
+}
