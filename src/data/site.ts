@@ -5,7 +5,6 @@ export const site = {
   signature: 'VII',
   role: 'Desenvolvedor Front-end & UI/UX Designer',
   available: true,
-  availableLabel: 'Disponível para novos projetos',
 }
 
 export const nav = [
@@ -17,8 +16,8 @@ export const nav = [
 
 /** Substitua os hrefs pelos endereços reais. Links "#" ficam inativos. */
 export const socials: SocialLink[] = [
-  { label: 'E-mail', href: 'mailto:seu@email.com', handle: 'seu@email.com', icon: 'mail' },
-  { label: 'GitHub', href: '#', handle: 'github.com/seu-usuario', icon: 'github' },
-  { label: 'LinkedIn', href: '#', handle: 'linkedin.com/in/seu-perfil', icon: 'linkedin' },
-  { label: 'Instagram', href: '#', handle: '@seu.perfil', icon: 'instagram' },
+  { label: 'E-mail', href: 'mailto:contato.xaviervinicius@gmail.com', handle: 'contato.xaviervinicius@gmail.com', icon: 'mail' },
+  { label: 'GitHub', href: 'https://github.com/VII-exe', handle: 'github.com/VII-exe', icon: 'github' },
+  { label: 'LinkedIn', href: 'https://linkedin.com/in/seu-perfil', handle: 'linkedin.com/in/seu-perfil', icon: 'linkedin' },
+  { label: 'Instagram', href: 'https://instagram.com/@seu.perfil', handle: '@seu.perfil', icon: 'instagram' },
 ]
