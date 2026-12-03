@@ -46,7 +46,7 @@ src/
 
 ## Configuração pendente
 - **Links do GitHub dos projetos**: `src/data/projects.ts` (constante `REPO` ou por projeto). Adicione `liveUrl` para exibir o botão Live demo.
-- **Redes sociais e e-mail**: `src/data/site.ts` (`socials`).
+- **Redes sociais e e-mail**: `src/data/site.ts` (`socials`). Enquanto o `href` for `"#"` o item não aparece no site (header, contato e rodapé), e sem e-mail o botão "Vamos conversar" do contato também some.
 - **URL do site**: substitua `https://www.example.com` em `index.html`, `public/sitemap.xml` e `public/robots.txt`.
 - **Imagem Open Graph**: adicione `public/og-image.png` (1200×630).
 - **Pré-visualizações dos projetos**: as áreas de imagem estão vazias. Para preencher, informe o campo `image` de cada projeto em `src/data/projects.ts`.

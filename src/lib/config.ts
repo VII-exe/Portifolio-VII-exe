@@ -27,7 +27,7 @@ export const backgroundConfig = {
     /** Número de curvas de nível por unidade do campo. */
     density: 26,
     /** Opacidade máxima da linha (espaço sRGB, aditiva, antes do teto). */
-    alpha: 0.045,
+    alpha: 0.035,
     /** Espessura em pixels de tela. */
     widthPx: 1.1,
   },
@@ -45,12 +45,12 @@ export const backgroundConfig = {
 
   quality: {
     /** Níveis de resolução do canvas em relação ao tamanho CSS (já com o DPR limitado). */
-    scales: [0.85, 0.65, 0.5, 0.4],
-    octaves: [4, 3, 3, 2],
+    scales: [0.55, 0.45, 0.35, 0.28],
+    octaves: [3, 3, 2, 2],
     dprCapDesktop: 1.5,
     dprCapMobile: 1,
-    fpsDesktop: 60,
-    fpsMobile: 30,
+    fpsDesktop: 30,
+    fpsMobile: 24,
     /** Começa neste nível em telas pequenas. */
     mobileStartLevel: 1,
     /** Se o intervalo médio entre quadros passar disto (× o esperado), baixa a qualidade. */

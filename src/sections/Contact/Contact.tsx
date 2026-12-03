@@ -2,10 +2,10 @@ import { ArrowUpRight } from 'lucide-react'
 import { SplitReveal } from '../../components/animations/SplitReveal'
 import { Button } from '../../components/ui/Button'
 import { SocialIcon } from '../../components/ui/Icons'
-import { socials } from '../../data/site'
+import { activeSocials, linkProps } from '../../data/site'
 
 export function Contact() {
-  const email = socials.find((s) => s.icon === 'mail')
+  const email = activeSocials.find((s) => s.icon === 'mail')
   return (
     <section id="contato" aria-labelledby="contato-title" className="relative overflow-hidden px-5 pb-24 pt-32 md:px-10 md:pb-32 md:pt-48">
       <span
@@ -18,22 +18,26 @@ export function Contact() {
         <SplitReveal
           as="h2"
           inView
-          text="Tem uma ideia? Vamos tirar ela do papel."
-          className="font-display max-w-[16ch] text-[clamp(2.6rem,8vw,6rem)] font-semibold leading-[0.96]"
+          text={'Tem uma ideia?\nVamos tirar ela do papel.'}
+          className="font-display max-w-[18ch] text-[clamp(2.6rem,8vw,6rem)] font-semibold leading-[0.96]"
         />
         <span id="contato-title" className="sr-only">Contato</span>
         <p className="mt-6 max-w-[46ch] text-lg text-bone-dim">Conte o que você precisa construir.</p>
-        <div className="mt-10">
-          <Button href={email?.href ?? '#'} external={false}>
-            Vamos conversar
-          </Button>
-        </div>
+        {email && (
+          <div className="mt-10">
+            <Button href={email.href} external={false}>
+              Vamos conversar
+            </Button>
+          </div>
+        )}
 
+        {activeSocials.length > 0 && (
         <ul className="mt-20 grid max-w-[900px] border-t border-bone/15 md:mt-28">
-          {socials.map((s) => (
+          {activeSocials.map((s) => (
             <li key={s.label} className="border-b border-bone/15">
               <a
                 href={s.href}
+                {...linkProps(s.href)}
                 className="group flex items-center justify-between gap-4 py-5 transition-[padding] duration-500 ease-[var(--ease-out-expo)] hover:pl-4"
               >
                 <span className="flex items-center gap-4">
@@ -50,6 +54,7 @@ export function Contact() {
             </li>
           ))}
         </ul>
+        )}
       </div>
     </section>
   )

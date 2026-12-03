@@ -1,12 +1,12 @@
 import { useRef } from 'react'
-import { motion, useScroll, useTransform, type MotionValue } from 'motion/react'
+import { m, useScroll, useTransform, type MotionValue } from 'motion/react'
 
 function Word({ word, range, progress }: { word: string; range: [number, number]; progress: MotionValue<number> }) {
-  const opacity = useTransform(progress, range, [0.14, 1])
+  const opacity = useTransform(progress, range, [0.5, 1])
   return (
-    <motion.span style={{ opacity }} className="inline-block mr-[0.28em]">
+    <m.span style={{ opacity }} className="inline-block mr-[0.28em]">
       {word}
-    </motion.span>
+    </m.span>
   )
 }
 

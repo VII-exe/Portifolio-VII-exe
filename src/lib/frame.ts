@@ -1,12 +1,9 @@
-import { gsap } from './motion'
-
 /**
- * Loop de quadros único e compartilhado. Reaproveita o ticker do GSAP (um só
- * requestAnimationFrame, o mesmo que já conduz o Lenis e o ScrollTrigger) e distribui
- * o `dt` (s, limitado) para quem se inscreve, em ordem crescente.
- * Sem inscritos, o ticker não é tocado.
+ * Loop de quadros único e compartilhado: UM requestAnimationFrame que distribui o `dt`
+ * (s, limitado) para quem se inscreve, em ordem crescente (cursor, ímãs, fundo, Lenis).
+ * Sem inscritos, o rAF não roda.
  */
-type FrameCallback = (dt: number) => void
+type FrameCallback = (dt: number, nowMs: number) => void
 
 interface Sub {
   cb: FrameCallback
@@ -14,31 +11,31 @@ interface Sub {
 }
 
 const subs: Sub[] = []
-let attached = false
+let raf = 0
 let last = 0
 
-const tick = (time: number) => {
-  // `time` vem em segundos; o primeiro quadro (ou o retorno de aba oculta) usa dt pequeno.
-  const dt = last ? Math.min(Math.max(time - last, 0), 0.05) : 1 / 60
-  last = time
-  for (let i = 0; i < subs.length; i++) subs[i].cb(dt)
+const tick = (ms: number) => {
+  raf = requestAnimationFrame(tick)
+  // primeiro quadro (ou retorno de aba oculta): dt limitado, sem salto
+  const dt = last ? Math.min(Math.max((ms - last) / 1000, 0), 0.05) : 1 / 60
+  last = ms
+  for (let i = 0; i < subs.length; i++) subs[i].cb(dt, ms)
 }
 
 export function onFrame(cb: FrameCallback, order = 0): () => void {
   const sub: Sub = { cb, order }
   subs.push(sub)
   subs.sort((a, b) => a.order - b.order)
-  if (!attached) {
-    attached = true
+  if (!raf) {
     last = 0
-    gsap.ticker.add(tick)
+    raf = requestAnimationFrame(tick)
   }
   return () => {
     const i = subs.indexOf(sub)
     if (i >= 0) subs.splice(i, 1)
-    if (!subs.length && attached) {
-      attached = false
-      gsap.ticker.remove(tick)
+    if (!subs.length && raf) {
+      cancelAnimationFrame(raf)
+      raf = 0
     }
   }
 }

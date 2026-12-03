@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { gsap, ScrollTrigger, clamp, scrollToHash } from '../../lib/motion'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { clamp, scrollToHash } from '../../lib/motion'
+
+gsap.registerPlugin(ScrollTrigger)
 import { projects } from '../../data/projects'
 import { ProjectMedia } from '../../components/projects/ProjectMedia'
 import { ProjectLinks, ProjectTags } from '../../components/projects/ProjectLinks'
@@ -132,13 +136,6 @@ export function ProjectsTunnel() {
                       project={p}
                       className="aspect-[10/7] w-full overflow-hidden shadow-[0_50px_100px_-40px_rgb(0_0_0/0.95)]"
                     />
-                    <span
-                      aria-hidden="true"
-                      data-focus
-                      className="font-display pointer-events-none absolute -bottom-[0.5em] right-[3%] text-[clamp(6rem,13vw,11rem)] font-semibold leading-none text-transparent [-webkit-text-stroke:1px_rgb(239_232_228/0.55)]"
-                    >
-                      {p.index}
-                    </span>
                   </div>
                 </div>
 

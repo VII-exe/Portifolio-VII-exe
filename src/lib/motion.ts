@@ -1,24 +1,17 @@
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
-
-gsap.registerPlugin(ScrollTrigger)
-
-export { gsap, ScrollTrigger }
+import { onFrame } from './frame'
 
 /** Curva exponencial de saída: começa rápida, assenta devagar. */
 export const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1]
 
 let lenis: Lenis | null = null
 
+/** Rolagem suave (Lenis) no loop de quadros compartilhado. */
 export function initSmoothScroll(): () => void {
   lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.95 })
-  lenis.on('scroll', ScrollTrigger.update)
-  const tick = (time: number) => lenis?.raf(time * 1000)
-  gsap.ticker.add(tick)
-  gsap.ticker.lagSmoothing(0)
+  const off = onFrame((_dt, ms) => lenis?.raf(ms), 30)
   return () => {
-    gsap.ticker.remove(tick)
+    off()
     lenis?.destroy()
     lenis = null
   }

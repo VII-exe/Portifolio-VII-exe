@@ -1,6 +1,6 @@
 import { Logo } from '../ui/Logo'
 import { SocialIcon } from '../ui/Icons'
-import { nav, site, socials } from '../../data/site'
+import { nav, site, activeSocials, linkProps } from '../../data/site'
 import { scrollToHash } from '../../lib/motion'
 
 export function Footer() {
@@ -33,9 +33,9 @@ export function Footer() {
         </nav>
 
         <ul className="flex gap-5">
-          {socials.map((s) => (
+          {activeSocials.map((s) => (
             <li key={s.label}>
-              <a href={s.href} aria-label={s.label} className="text-bone-dim transition-colors hover:text-bone">
+              <a href={s.href} {...linkProps(s.href)} aria-label={s.label} className="text-bone-dim transition-colors hover:text-bone">
                 <SocialIcon name={s.icon} size={20} />
               </a>
             </li>

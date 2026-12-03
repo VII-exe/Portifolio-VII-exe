@@ -1,8 +1,8 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
+import { LazyMotion, domAnimation } from 'motion/react'
 import { Header } from './components/navigation/Header'
 import { ScrollProgress } from './components/navigation/ScrollProgress'
 import { Footer } from './components/layout/Footer'
-import { Backdrop } from './components/background/Backdrop'
 import { Hero } from './sections/Hero/Hero'
 import { About } from './sections/About/About'
 import { Skills } from './sections/Skills/Skills'
@@ -11,6 +11,9 @@ import { Contact } from './sections/Contact/Contact'
 import { initSmoothScroll } from './lib/motion'
 import { useReducedMotionPref } from './hooks/useMediaQuery'
 import { restoreLanguage } from './lib/translate'
+
+// O fundo WebGL vai em chunk próprio: não pesa no JS inicial. Enquanto carrega, o gradiente CSS já está lá.
+const Backdrop = lazy(() => import('./components/background/Backdrop').then((m) => ({ default: m.Backdrop })))
 
 export default function App() {
   const reduced = useReducedMotionPref()
@@ -25,8 +28,10 @@ export default function App() {
   }, [reduced])
 
   return (
-    <>
-      <Backdrop />
+    <LazyMotion features={domAnimation}>
+      <Suspense fallback={<div aria-hidden="true" translate="no" className="backdrop" />}>
+        <Backdrop />
+      </Suspense>
       <div className="app-layer">
       <a href="#conteudo" className="skip-link">
         Ir para o conteúdo
@@ -42,6 +47,6 @@ export default function App() {
       </main>
       <Footer />
       </div>
-    </>
+    </LazyMotion>
   )
 }

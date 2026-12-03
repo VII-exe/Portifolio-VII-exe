@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { backgroundConfig as cfg } from '../../lib/config'
 import { onFrame, frameSubscriberCount } from '../../lib/frame'
 import { getPointer, pointerAllowed, pointerRefCount, retainPointer } from '../../lib/pointer'
@@ -52,19 +52,17 @@ uint pcg(uint v) {
   uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;
   return (w >> 22u) ^ w;
 }
-float h3(ivec3 i) {
-  uint k = pcg(uint(i.x) + pcg(uint(i.y) + pcg(uint(i.z))));
-  return float(k) * (1.0 / 4294967295.0);
+float h3(vec3 i) {
+  return fract(sin(dot(i, vec3(127.1, 311.7, 74.7))) * 43758.5453);
 }
 float vnoise(vec3 p) {
   vec3 i = floor(p);
   vec3 f = fract(p);
   f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0); // quíntica: derivadas contínuas
-  ivec3 b = ivec3(i);
-  float n000 = h3(b),                n100 = h3(b + ivec3(1,0,0));
-  float n010 = h3(b + ivec3(0,1,0)), n110 = h3(b + ivec3(1,1,0));
-  float n001 = h3(b + ivec3(0,0,1)), n101 = h3(b + ivec3(1,0,1));
-  float n011 = h3(b + ivec3(0,1,1)), n111 = h3(b + ivec3(1,1,1));
+  float n000 = h3(i),                  n100 = h3(i + vec3(1,0,0));
+  float n010 = h3(i + vec3(0,1,0)),    n110 = h3(i + vec3(1,1,0));
+  float n001 = h3(i + vec3(0,0,1)),    n101 = h3(i + vec3(1,0,1));
+  float n011 = h3(i + vec3(0,1,1)),    n111 = h3(i + vec3(1,1,1));
   return mix(mix(mix(n000, n100, f.x), mix(n010, n110, f.x), f.y),
              mix(mix(n001, n101, f.x), mix(n011, n111, f.x), f.y), f.z);
 }
@@ -101,12 +99,13 @@ void main() {
   vec2 q = uvA * 1.15 + vec2(0.0, u_scroll * 0.9) - disp;
   q += vec2(0.011, 0.007) * t;                          // deriva lenta
   vec3 pw = vec3(q * 0.85, t * 0.55);
-  vec2 warp = vec2(fbm(pw, 3), fbm(pw + vec3(5.2, 1.3, 2.7), 3)) - 0.5;
-  float f = fbm(vec3(q + warp * 1.25, t * 0.9), u_oct);                       // regiões densas
+  vec2 warp = vec2(fbm(pw, 2), fbm(pw + vec3(5.2, 1.3, 2.7), 2)) - 0.5;
+  float f0 = fbm(vec3(q + warp * 1.25, t * 0.9), u_oct);
+  float f = f0;                       // regiões densas
   float b = fbm(vec3(q * 0.7 + warp * 0.8 + vec2(9.0, 3.0), t * 0.6), 2);     // 2ª camada
   // o fbm concentra os valores perto de 0.5: estica o contraste para as regiões ocuparem a tela
-  f = clamp((f - 0.5) * 2.4 + 0.5, 0.0, 1.0);
-  b = clamp((b - 0.5) * 2.4 + 0.5, 0.0, 1.0);
+  f = clamp((f - 0.5) * 1.9 + 0.5, 0.0, 1.0);
+  b = clamp((b - 0.5) * 1.9 + 0.5, 0.0, 1.0);
 
   // ---------- gradiente (paleta do VII) ----------
   vec3 ink     = vec3(0.012, 0.008, 0.024);   // #030206
@@ -118,9 +117,9 @@ void main() {
   float lg = exp(-dot(uv - u_light, uv - u_light) * 3.2);   // luz difusa, ampla
   vec3 col = ink;
   col = mix(col, navy,    smoothstep(0.48, 0.85, b) * (1.0 - uv.y * 0.5) * 0.6);
-  col = mix(col, bordo,   smoothstep(0.22, 0.62, f) * 0.95);
-  col = mix(col, magenta, smoothstep(0.38, 0.8, b) * smoothstep(0.30, 0.7, f) * 0.7);
-  col = mix(col, wine,    smoothstep(0.52, 0.85, f) * (0.3 + 0.6 * lg) * 0.65);
+  col = mix(col, bordo,   smoothstep(0.36, 0.78, f) * 0.85);
+  col = mix(col, magenta, smoothstep(0.50, 0.85, b) * smoothstep(0.42, 0.8, f) * 0.5);
+  col = mix(col, wine,    smoothstep(0.62, 0.9, f) * (0.2 + 0.6 * lg) * 0.5);
   col += vec3(1.0, 0.90, 0.93) * lg * 0.045;              // branco só como luz pontual e difusa
   col *= 1.0 + 0.10 * push;                                // cursor ilumina de leve (o teto vale depois)
 
@@ -129,12 +128,11 @@ void main() {
   col *= mix(1.0, 0.5, smoothstep(0.45, 1.05, length(vc)));
 
   // ---------- linhas de profundidade (curvas de nível do MESMO campo) ----------
-  float g = fbm(vec3(q * 0.9 + warp * 1.0 + vec2(3.1, 7.7), t * 1.1), 3);
-  float s = g * u_lineDensity;
+  float s = f0 * u_lineDensity;   // as linhas são curvas de nível do mesmo campo f
   float fw = max(fwidth(s), 1e-4);
   float pxDist = abs(fract(s - 0.5) - 0.5) / fw;           // distância à linha em px
   float lineA = 1.0 - smoothstep(0.5 * u_lineW, 0.5 * u_lineW + 1.0, pxDist);
-  float lineMask = smoothstep(0.30, 0.70, fbm(vec3(q * 0.55 + vec2(2.0, 5.0), t * 0.5), 2));
+  float lineMask = smoothstep(0.30, 0.70, b);
   lineMask = clamp(lineMask * (1.0 + 0.45 * push), 0.0, 1.0);
   vec3 lineCol = mix(vec3(1.0, 0.55, 0.68), vec3(1.0), 0.3);
   col += lineCol * lineA * lineMask * u_lineAlpha * (0.5 + lg);
@@ -144,7 +142,7 @@ void main() {
   uint hh = pcg(px.x + pcg(px.y + pcg(u_seed)));
   uint h2 = pcg(hh ^ 0x9E3779B9u);
   float tri = (float(hh) + float(h2)) * (1.0 / 4294967295.0) - 1.0;   // triangular, média 0
-  float gm = mix(1.0, vnoise(vec3(uvA * 1.8, t * 0.35)) * 1.6 + 0.2, u_grainMod);
+  float gm = mix(1.0, b * 1.6 + 0.2, u_grainMod);
   float gAmp = u_grain * gm * (1.0 + 0.5 * push);
   col += tri * gAmp * vec3(1.0, 0.97, 0.98);
 
@@ -177,11 +175,28 @@ const UNIFORMS = [
 export function Backdrop() {
   const rootRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  // O WebGL só começa depois do primeiro quadro e quando o navegador está ocioso:
+  // o texto aparece primeiro, o shader (compilação + 1º desenho) fica fora do caminho crítico.
+  const [armed, setArmed] = useState(false)
+
+  useEffect(() => {
+    const w = window as unknown as {
+      requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number
+      cancelIdleCallback?: (id: number) => void
+    }
+    const arm = () => setArmed(true)
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(arm, { timeout: 900 })
+      return () => w.cancelIdleCallback?.(id)
+    }
+    const id = window.setTimeout(arm, 400)
+    return () => window.clearTimeout(id)
+  }, [])
 
   useEffect(() => {
     const canvas = canvasRef.current
     const root = rootRef.current
-    if (!canvas || !root) return
+    if (!armed || !canvas || !root) return
 
     const gl = canvas.getContext('webgl2', {
       alpha: false,
@@ -282,7 +297,7 @@ export function Backdrop() {
       gl.uniform1ui(u.u_seed, seed >>> 0)
       gl.uniform1f(u.u_lineDensity, cfg.lines.density)
       gl.uniform1f(u.u_lineAlpha, cfg.lines.alpha)
-      gl.uniform1f(u.u_lineW, cfg.lines.widthPx * Math.max(0.6, q.scales[level]))
+      gl.uniform1f(u.u_lineW, Math.max(0.9, cfg.lines.widthPx * (w / (root.clientWidth || w))))
       gl.uniform1i(u.u_oct, q.octaves[level])
       gl.drawArrays(gl.TRIANGLES, 0, 3)
       if (!ready) {
@@ -428,7 +443,7 @@ export function Backdrop() {
       document.removeEventListener('visibilitychange', onVisibility)
       destroy()
     }
-  }, [])
+  }, [armed])
 
   return (
     <div ref={rootRef} aria-hidden="true" translate="no" className="backdrop" data-gl="off">

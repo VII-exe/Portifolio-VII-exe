@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 import { Menu, X } from 'lucide-react'
 import { MagneticAnchor } from '../ui/MagneticAnchor'
 import { Logo } from '../ui/Logo'
 import { LanguageSwitch } from '../ui/LanguageSwitch'
 import { SocialIcon } from '../ui/Icons'
-import { nav, site, socials } from '../../data/site'
+import { nav, activeSocials, linkProps } from '../../data/site'
 import { EASE_OUT, scrollToHash, setScrollLocked } from '../../lib/motion'
 
 function useActiveSection(ids: string[]) {
@@ -72,22 +72,13 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-5">
-          {site.available && (
-            <p className="mono hidden items-center gap-2 text-bone-dim lg:flex">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-wine opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-wine" />
-              </span>
-              {site.availableLabel}
-            </p>
-          )}
-          <LanguageSwitch className="hidden md:inline-flex" />
-          <ul className="hidden items-center gap-4 md:flex">
-            {socials
+          <LanguageSwitch />
+          <ul className="hidden items-center gap-1 md:flex">
+            {activeSocials
               .filter((s) => s.icon !== 'instagram')
               .map((s) => (
                 <li key={s.label}>
-                  <MagneticAnchor href={s.href} aria-label={s.label} className="inline-block p-1 text-bone-dim transition-colors hover:text-bone">
+                  <MagneticAnchor href={s.href} {...linkProps(s.href)} aria-label={s.label} className="flex h-9 w-9 items-center justify-center text-bone-dim transition-colors hover:text-bone">
                     <SocialIcon name={s.icon} size={17} />
                   </MagneticAnchor>
                 </li>
@@ -108,7 +99,7 @@ export function Header() {
 
       <AnimatePresence>
         {open && (
-          <motion.div
+          <m.div
             id="menu-mobile"
             role="dialog"
             aria-label="Menu"
@@ -121,7 +112,7 @@ export function Header() {
             <div className="mist opacity-80" />
             <ul className="relative">
               {nav.map((n, i) => (
-                <motion.li
+                <m.li
                   key={n.href}
                   initial={{ y: 40, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
@@ -130,23 +121,22 @@ export function Header() {
                   <a href={n.href} onClick={go(n.href)} className="font-display block py-2 text-5xl font-semibold">
                     {n.label}
                   </a>
-                </motion.li>
+                </m.li>
               ))}
             </ul>
             <div className="relative">
-              <p className="mono mb-4 text-bone-dim">{site.availableLabel}</p>
               <LanguageSwitch className="mb-4 -ml-2" />
               <ul className="flex gap-6">
-                {socials.map((s) => (
+                {activeSocials.map((s) => (
                   <li key={s.label}>
-                    <a href={s.href} aria-label={s.label}>
+                    <a href={s.href} {...linkProps(s.href)} aria-label={s.label}>
                       <SocialIcon name={s.icon} size={22} />
                     </a>
                   </li>
                 ))}
               </ul>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </header>

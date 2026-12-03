@@ -1,9 +1,9 @@
-import { motion } from 'motion/react'
+import { m } from 'motion/react'
 import { ScrollWords } from '../../components/animations/ScrollWords'
 import { EASE_OUT } from '../../lib/motion'
 
 const statement =
-  'Eu sou Vinicius Xavier, desenvolvedor front-end, UI/UX designer e web designer. Trabalho onde o design encontra o código: desenho a interface e a construo, para que a ideia chegue ao navegador sem perder a intenção.'
+  'Eu sou Vinicius Xavier, desenvolvedor front-end, UI/UX designer e web designer. Trabalho onde o design encontra o código: desenho a interface e também a construo, para que a ideia chegue ao navegador sem perder a intenção.'
 
 const pillars = [
   {
@@ -34,7 +34,7 @@ export function About() {
 
         <div className="mt-14 grid gap-10 md:mt-32 md:grid-cols-3 md:gap-10">
           {pillars.map((p, i) => (
-            <motion.div
+            <m.div
               key={p.title}
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -45,7 +45,7 @@ export function About() {
             >
               <h3 className="font-display text-2xl font-semibold">{p.title}</h3>
               <p className="mt-3 max-w-[38ch] text-bone-dim">{p.text}</p>
-            </motion.div>
+            </m.div>
           ))}
         </div>
       </div>
